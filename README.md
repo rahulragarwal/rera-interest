@@ -13,7 +13,9 @@ Enter the possession date in your agreement and the payments you made. The app s
 - the **interest on each payment**, with the days counted for it
 - a **month-by-month** chart and table of the interest
 
-Everything stays in your browser (local storage). Nothing is sent anywhere.
+Everything you enter stays in your browser (local storage) and is never sent anywhere.
+The published site counts visits with [GoatCounter](https://www.goatcounter.com/), which uses no
+cookies and receives only the page address, browser and screen size, and referring site.
 
 - **Languages:** English (default), हिन्दी and मराठी, chosen at the top of the page.
   Add `?lang=hi` or `?lang=mr` to a link to open it in that language.
