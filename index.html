@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RERA Delay Interest Calculator</title>
+    <script>
+      // Set the theme and language before the page paints (no light flash in dark mode).
+      try {
+        var p = JSON.parse(localStorage.getItem('rera-interest:ui') || '{}');
+        var q = new URLSearchParams(location.search);
+        if (q.get('theme')) p.theme = q.get('theme');
+        if (q.get('lang')) p.lang = q.get('lang');
+        var dark = p.theme ? p.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (p.lang) document.documentElement.lang = p.lang;
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-nIX-j8ed.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CFI879mz.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
