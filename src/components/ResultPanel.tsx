@@ -75,7 +75,8 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                 <div className="answer-value">{formatINRWhole(totalR)}</div>
                 <p className="answer-explain">
                   For <b>{formatNumber(pos.totals.delayDays)} days</b> of delay, {formatDMY(delayStart)} to {formatDMY(pos.end.endDate)}, on the{' '}
-                  <b>{formatINRWhole(pos.totals.principalEarning)}</b> {pos.totals.interestProjected > 0 ? 'paid and to be paid' : 'you paid'}.
+                  <b>{formatINRWhole(pos.totals.principalEarning)}</b> {pos.totals.interestProjected > 0 ? 'paid and to be paid' : 'you paid'}. Interest is
+                  growing by about <b>{formatINRWhole(now.totals.dailyAccrual)}</b> a day.
                 </p>
               </div>
 
@@ -84,25 +85,29 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                 <table className="sum-table">
                   <tbody>
                     <tr>
+                      <td className="op" />
                       <td>
-                        <span className="op"></span> Interest so far
-                        <span className="sub">
-                          {formatNumber(now.totals.delayDays)} days to today ({formatDMY(now.end!.endDate)}), growing about{' '}
-                          {formatINRWhole(now.totals.dailyAccrual)} a day
-                        </span>
+                        Interest so far
+                        <span className="sub">{formatNumber(now.totals.delayDays)} days, to today ({formatDMY(now.end!.endDate)})</span>
                       </td>
                       <td className="num">{formatINRWhole(soFarR)}</td>
                     </tr>
                     <tr>
+                      <td className="op">+</td>
                       <td>
-                        <span className="op">+</span> {formatNumber(moreDays)} more days on the {formatINRWhole(now.totals.principalEarning)} you paid
+                        More interest on what you paid
+                        <span className="sub">
+                          {formatNumber(moreDays)} more days on {formatINRWhole(now.totals.principalEarning)}
+                        </span>
                       </td>
                       <td className="num">{formatINRWhole(morePaidR)}</td>
                     </tr>
                     {pos.totals.projected > 0 && (
                       <tr className={s.includeProjected ? '' : 'off'}>
+                        <td className="op">+</td>
                         <td>
-                          <span className="op">+</span> On future payments of {formatINRWhole(pos.totals.projected)}
+                          Interest on future payments
+                          <span className="sub">{formatINRWhole(pos.totals.projected)} still to pay</span>
                           <label className="check inline">
                             <input type="checkbox" checked={s.includeProjected} onChange={(e) => onSettings({ includeProjected: e.target.checked })} />
                             <span>Count in this estimate</span>
@@ -112,8 +117,10 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                       </tr>
                     )}
                     <tr className="total">
+                      <td className="op">=</td>
                       <td>
-                        <span className="op">=</span> Total by possession
+                        Total by possession
+                        <span className="sub">{formatNumber(pos.totals.delayDays)} days of delay</span>
                       </td>
                       <td className="num">{formatINRWhole(totalR)}</td>
                     </tr>

@@ -289,14 +289,12 @@ input.rate { width: 90px; }
 .rate-line { margin: 0 0 2px; padding: 0 0 12px; border-bottom: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
 .rate-line b { color: var(--ink); }
 .answer-block-2 { padding-top: 16px; }
-.sum-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-.sum-table td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
-.sum-table td.num { text-align: right; white-space: nowrap; padding-left: 12px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
-.sum-table td:first-child { padding-left: 1.3em; position: relative; }
-.sum-table .op { position: absolute; left: 0; font-weight: 700; color: var(--muted); }
-.sum-table tr.off td { color: var(--muted); }
-.sum-table tr.off td.num { font-weight: 500; color: var(--muted); }
-.sum-table tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); padding-top: 10px; color: var(--ink); font-weight: 650; }
+.sum-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; line-height: 1.35; }
+.sum-table td { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+.sum-table td.op { width: 22px; padding-right: 4px; font-weight: 700; color: var(--muted); text-align: left; }
+.sum-table td.num { text-align: right; white-space: nowrap; padding-left: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sum-table .sub { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--muted); }
+.sum-table tr.off td, .sum-table tr.off td.num { color: var(--muted); font-weight: 500; }
+.sum-table tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); padding-top: 10px; font-weight: 700; }
 .sum-table tr.total td.num { font-size: 1.05rem; font-weight: 750; }
-.sum-table .sub { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
-.check.inline { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; padding: 0; background: none; border: 0; font-size: 0.8rem; color: var(--muted); }
+.sum-table tr.total .sub { font-weight: 500; }.check.inline { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; padding: 0; background: none; border: 0; font-size: 0.8rem; color: var(--muted); }
