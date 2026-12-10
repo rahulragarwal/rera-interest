@@ -39,6 +39,8 @@ export default defineConfig({
   // Listen on IPv4 too, so both http://localhost:5173 and http://127.0.0.1:5173 work.
   server: { host: '127.0.0.1', port: 5173, open: true },
   preview: { host: '127.0.0.1' },
+  // Relative asset paths: the same build works at / and under a sub-path such as GitHub Pages' /rera-interest/.
+  base: './',
   build: { chunkSizeWarningLimit: 1000 },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });

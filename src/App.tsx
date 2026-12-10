@@ -44,10 +44,10 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     fetchLatestMclr()
-      .then(({ rows, fetchedAt }) => {
+      .then(({ rows, fetchedAt, source }) => {
         if (cancelled) return;
         const changed = diffMclr(stateRef.current.mclr, rows);
-        setMclrSync({ state: 'ok', fetchedAt, changed });
+        setMclrSync({ state: 'ok', fetchedAt, changed, source });
         if (changed.length > 0) {
           setState((s) => ({ ...s, mclr: mergeMclr(s.mclr, rows) }));
           const newest = [...changed].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0];

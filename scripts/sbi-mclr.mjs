@@ -59,7 +59,7 @@ if (isMain) {
       const file = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/sbi-mclr.json');
       const old = JSON.parse(readFileSync(file, 'utf8'));
       const today = new Date().toISOString().slice(0, 10);
-      const data = { source: SBI_MCLR_URL, fetchedOn: today, tenor: '3Y', rows };
+      const data = { source: SBI_MCLR_URL, fetchedOn: today, fetchedAt: new Date().toISOString(), tenor: '3Y', rows };
       writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
       console.log(`Updated ${file} (${old.rows?.length ?? 0} -> ${rows.length} rows).`);
     }

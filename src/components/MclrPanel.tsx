@@ -42,19 +42,30 @@ export function MclrPanel({ rows, usedDate, onChange, onMessage, sync }: Props) 
         SBI 3Y MCLR history: {rows.length} rates
         {latest && <span className="muted"> · latest {latest.y3.toFixed(2)}% from {formatDMY(latest.effectiveDate)}</span>}
         <span className={`sync-badge ${sync.state}`}>
-          {sync.state === 'checking' ? 'checking SBI…' : sync.state === 'ok' ? 'up to date with SBI' : 'SBI not reachable'}
+          {sync.state === 'checking'
+            ? 'checking SBI…'
+            : sync.state === 'failed'
+              ? 'SBI not reachable'
+              : sync.source === 'build'
+                ? `SBI rates as of ${formatDMY(sync.fetchedAt!.slice(0, 10))}`
+                : 'up to date with SBI'}
         </span>
       </summary>
       <p className={`sync-status ${sync.state}`}>
         {sync.state === 'checking' && 'Checking SBI for new rates…'}
         {sync.state === 'ok' &&
+          sync.source === 'build' &&
+          `Rates read from SBI on ${formatDMY(sync.fetchedAt!.slice(0, 10))}; this site re-reads SBI every day. ` +
+            (sync.changed?.length ? `Added or updated ${sync.changed.length} rate(s) in your table.` : '')}
+        {sync.state === 'ok' &&
+          sync.source !== 'build' &&
           `Checked SBI at ${new Date(sync.fetchedAt!).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}: ` +
             (sync.changed?.length ? `added or updated ${sync.changed.length} rate(s).` : 'no new rates.')}
         {sync.state === 'failed' && `Could not reach SBI (${sync.error}). Using the saved rates.`}
       </p>
       <p className="muted">
-        Rates come from <a href={SBI_MCLR_URL} target="_blank" rel="noreferrer">SBI's MCLR historical data</a>. The app
-        checks SBI every time it opens. The built-in copy is from {formatDMY(SEED_FETCHED_ON)}. You can also add or edit a
+        Rates come from <a href={SBI_MCLR_URL} target="_blank" rel="noreferrer">SBI's MCLR historical data</a>. Run on your
+        computer, the app checks SBI every time it opens; the hosted site re-reads SBI daily. The built-in copy is from {formatDMY(SEED_FETCHED_ON)}. You can also add or edit a
         rate by hand below. The highlighted row is the one in use.
       </p>
       <div className="mclr-layout">
