@@ -1,0 +1,26 @@
+import type { MclrRow } from './types';
+
+export interface MclrSync {
+  state: 'checking' | 'ok' | 'failed';
+  /** When SBI's page was read (ISO timestamp), for state = ok. */
+  fetchedAt?: string;
+  /** Rows that were new or changed compared with the saved table. */
+  changed?: MclrRow[];
+  error?: string;
+}
+
+/** Ask the app's local server for SBI's latest MCLR table (it fetches SBI on our behalf). */
+export async function fetchLatestMclr(timeoutMs = 25000): Promise<{ rows: MclrRow[]; fetchedAt: string }> {
+  const res = await fetch('/api/sbi-mclr', { signal: AbortSignal.timeout(timeoutMs) });
+  const body = (await res.json().catch(() => ({}))) as { rows?: MclrRow[]; fetchedAt?: string; error?: string };
+  if (!res.ok || !Array.isArray(body.rows)) throw new Error(body.error ?? `HTTP ${res.status}`);
+  const rows = body.rows.filter((r) => typeof r.effectiveDate === 'string' && Number.isFinite(r.y3));
+  if (rows.length === 0) throw new Error('No rates in the reply');
+  return { rows, fetchedAt: body.fetchedAt ?? new Date().toISOString() };
+}
+
+/** Rows in `incoming` that are missing from, or differ from, `existing`. */
+export function diffMclr(existing: MclrRow[], incoming: MclrRow[]): MclrRow[] {
+  const have = new Map(existing.map((r) => [r.effectiveDate, r.y3]));
+  return incoming.filter((r) => have.get(r.effectiveDate) !== r.y3);
+}

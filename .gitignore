@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+
+# Personal payment data: keep it on this machine, never in the repo
+my-payments.csv
+rera-interest-*.csv

@@ -1,0 +1,103 @@
+import type { BothResults } from '../lib/calc';
+import { formatDMY } from '../lib/dates';
+import { formatINR, formatNumber } from '../lib/format';
+
+/** Read-only: interest for each payment, so far and (if possession is in the future) by possession. */
+export function BreakdownTable({ both }: { both: BothResults }) {
+  const { today: now, possession: pos } = both;
+  const posById = new Map((pos?.rows ?? []).map((r) => [r.payment.id, r]));
+  const t = now.totals;
+  const pt = pos?.totals;
+  const hasFuture = t.projected > 0;
+  const nowEnd = now.end ? formatDMY(now.end.endDate) : '';
+  const posEnd = pos?.end ? formatDMY(pos.end.endDate) : '';
+
+  return (
+    <div className="table-wrap">
+      <table className="grid">
+        <thead>
+          {pos && (
+            <tr className="group-head">
+              <th colSpan={5} />
+              <th colSpan={2} className="num">So far (to {nowEnd})</th>
+              <th colSpan={2} className="num col-pos">By possession (to {posEnd})</th>
+            </tr>
+          )}
+          <tr>
+            <th>Sr. No.</th>
+            <th>Paid on</th>
+            <th>Note</th>
+            <th className="num">Amount</th>
+            <th>Interest from</th>
+            <th className="num">Days</th>
+            <th className="num">Interest</th>
+            {pos && <th className="num col-pos">Days</th>}
+            {pos && <th className="num col-pos">Interest</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {now.rows.map((r, i) => {
+            const b = posById.get(r.payment.id);
+            const from = b?.from ?? r.from;
+            return (
+              <tr key={r.payment.id} className={r.projected ? 'future' : ''}>
+                <td className="idx">{i + 1}</td>
+                <td className="period">
+                  {formatDMY(r.payment.date) || '–'}
+                  {r.projected && <span className="tag-future">Future</span>}
+                </td>
+                <td className="muted">{r.payment.description}</td>
+                <td className="num">{formatINR(r.payment.amount || 0)}</td>
+                <td className="period">{from ? formatDMY(from) : <span className="muted">–</span>}</td>
+                <td className="num">{formatNumber(r.days)}</td>
+                <td className="num strong">
+                  {r.days > 0 ? formatINR(r.interest) : <span className="muted small-note">{r.reason ?? '–'}</span>}
+                </td>
+                {pos && <td className="num col-pos">{formatNumber(b?.days ?? 0)}</td>}
+                {pos && (
+                  <td className="num strong col-pos">
+                    {b && b.days > 0 ? formatINR(b.interest) : <span className="muted small-note">{b?.reason ?? '–'}</span>}
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          {hasFuture && (
+            <>
+              <tr className="sub-total">
+                <td colSpan={3}>Paid so far</td>
+                <td className="num">{formatINR(t.paid)}</td>
+                <td colSpan={2} />
+                <td className="num">{formatINR(t.interestPaid)}</td>
+                {pos && <td className="col-pos" />}
+                {pos && <td className="num col-pos">{formatINR(pt!.interestPaid)}</td>}
+              </tr>
+              <tr className="sub-total">
+                <td colSpan={3}>Future payments</td>
+                <td className="num">{formatINR(t.projected)}</td>
+                <td colSpan={2} />
+                <td className="num">{formatINR(t.interestProjected)}</td>
+                {pos && <td className="col-pos" />}
+                {pos && <td className="num col-pos">{formatINR(pt!.interestProjected)}</td>}
+              </tr>
+            </>
+          )}
+          <tr>
+            <td colSpan={3}>Total</td>
+            <td className="num">{formatINR(t.paid + t.projected)}</td>
+            <td colSpan={2} />
+            <td className="num">{formatINR(t.interest)}</td>
+            {pos && <td className="col-pos" />}
+            {pos && <td className="num col-pos">{formatINR(pt!.interest)}</td>}
+          </tr>
+        </tfoot>
+      </table>
+      <p className="help block">
+        Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later,
+        and runs up to and including the end date.
+      </p>
+    </div>
+  );
+}
