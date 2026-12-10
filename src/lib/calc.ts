@@ -109,7 +109,7 @@ export function resolveRate(
   }
 
   const row = lookupMclr(table, rateDate);
-  if (!row) return { error: `No 3Y MCLR in the table on or before ${rateDate}. Add a row or enter an override.` };
+  if (!row) return { error: 'No 3Y MCLR in the table on or before the rate date. Add a rate or enter the MCLR yourself.' };
   return {
     rate: {
       mclrPct: row.y3,

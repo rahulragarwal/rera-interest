@@ -54,11 +54,16 @@ export function nextMonthStart(iso: string): string {
   return fromUTC(Date.UTC(y, m, 1));
 }
 
-/** YYYY-MM-DD -> DD-MM-YYYY */
+/** YYYY-MM-DD -> DD-MMM-YYYY, e.g. 15-Oct-2026 (English month; used in downloads) */
 export function formatDMY(iso: string): string {
   if (!isValidISO(iso)) return '';
   const [y, m, d] = iso.split('-');
-  return `${d}-${m}-${y}`;
+  return `${d}-${MONTHS[Number(m) - 1]}-${y}`;
+}
+
+/** Last day of the month that iso falls in. */
+export function monthEnd(iso: string): string {
+  return addDays(nextMonthStart(iso), -1);
 }
 
 /** YYYY-MM -> "Mar 2025" */
@@ -75,7 +80,17 @@ export function parseFlexibleDate(s: string): string | null {
   const t = s.trim();
   if (isValidISO(t)) return t;
   const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(t);
-  if (!m) return null;
-  const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  if (m) return toISO(m[3], m[2], m[1]);
+  // DD-MMM-YYYY with an English month name: 15-Oct-2026, 15 October 2026
+  const n = /^(\d{1,2})[\s./-]+([A-Za-z]{3,})\.?[\s./-]+(\d{4})$/.exec(t);
+  if (n) {
+    const i = MONTHS.findIndex((mon) => n[2].toLowerCase().startsWith(mon.toLowerCase()));
+    if (i >= 0) return toISO(n[3], String(i + 1), n[1]);
+  }
+  return null;
+}
+
+function toISO(y: string, m: string, d: string): string | null {
+  const iso = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
   return isValidISO(iso) ? iso : null;
 }

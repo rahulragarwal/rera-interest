@@ -4,11 +4,13 @@ import { InputsPanel } from './components/InputsPanel';
 import { MonthlyChart } from './components/MonthlyChart';
 import { RateSettings } from './components/RateSettings';
 import { ResultPanel } from './components/ResultPanel';
+import { I18nProvider, LANGS, formatDate, isLang, translate } from './i18n';
 import { calculateBoth } from './lib/calc';
-import { formatDMY, formatMonth, isValidISO, todayISO } from './lib/dates';
+import { addDays, isValidISO, todayISO } from './lib/dates';
 import { exportResultCsv } from './lib/export';
 import { mergeMclr } from './lib/mclr';
 import { diffMclr, fetchLatestMclr, type MclrSync } from './lib/mclrSync';
+import { loadPrefs, savePrefs, systemPrefersDark, type Prefs } from './lib/prefs';
 import { samplePayments, sampleSettings } from './lib/sample';
 import { defaultState, loadState, saveState } from './lib/storage';
 import type { AppState, Settings } from './lib/types';
@@ -30,9 +32,38 @@ export default function App() {
     }
     return loaded;
   });
-  const [tab, setTab] = useState<Tab>('payments');
+  const [tab, setTab] = useState<Tab>(() => {
+    const q = new URLSearchParams(window.location.search).get('tab');
+    return q === 'months' || q === 'rate' ? q : 'payments';
+  });
   const [message, setMessage] = useState('');
   const detailsRef = useRef<HTMLElement>(null);
+
+  // Language and theme (display preferences, stored apart from the data).
+  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [systemDark, setSystemDark] = useState(systemPrefersDark);
+  const dark = prefs.theme ? prefs.theme === 'dark' : systemDark;
+  const lang = prefs.lang;
+  const t = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  useEffect(() => savePrefs(prefs), [prefs]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }, [dark]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = translate(lang, 'RERA delay interest calculator');
+  }, [lang]);
+  // Follow the device's light/dark setting until a theme is picked here.
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setSystemDark(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const [mclrSync, setMclrSync] = useState<MclrSync>({ state: 'checking' });
   const stateRef = useRef(state);
@@ -51,7 +82,12 @@ export default function App() {
         if (changed.length > 0) {
           setState((s) => ({ ...s, mclr: mergeMclr(s.mclr, rows) }));
           const newest = [...changed].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0];
-          setMessage(`SBI MCLR updated: ${newest.y3.toFixed(2)}% from ${formatDMY(newest.effectiveDate)}.`);
+          setMessage(
+            translate(langRef.current, 'SBI MCLR updated: {rate}% from {date}.', {
+              rate: newest.y3.toFixed(2),
+              date: formatDate(langRef.current, newest.effectiveDate),
+            }),
+          );
         }
       })
       .catch((e: unknown) => {
@@ -63,8 +99,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (!message) return;
-    const t = setTimeout(() => setMessage(''), 6000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setMessage(''), 6000);
+    return () => clearTimeout(timer);
   }, [message]);
 
   const both = useMemo(() => calculateBoth(state.payments, state.settings, state.mclr, today), [state, today]);
@@ -75,12 +111,12 @@ export default function App() {
   const setSettings = (patch: Partial<Settings>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
 
   const loadSample = () => {
-    if (state.payments.length && !confirm('Replace your payments and dates with an example?')) return;
+    if (state.payments.length && !confirm(t('Replace your payments and dates with an example?'))) return;
     setState((s) => ({ ...s, settings: sampleSettings(s.settings), payments: samplePayments() }));
   };
 
   const clearAll = () => {
-    if (!confirm('Clear your dates and payments? Rate settings go back to the defaults too.')) return;
+    if (!confirm(t('Clear your dates and payments? Rate settings go back to the defaults too.'))) return;
     setState(defaultState());
   };
 
@@ -90,97 +126,128 @@ export default function App() {
   };
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div>
-            <h1>RERA delay interest calculator</h1>
-            <p>Find out how much interest the builder owes you for late possession of your flat.</p>
-          </div>
-        </div>
-      </header>
-
-      <main className="workspace">
-        <InputsPanel
-          settings={state.settings}
-          payments={state.payments}
-          today={today}
-          onSettings={setSettings}
-          onPayments={(payments) => setState((s) => ({ ...s, payments }))}
-          onMessage={setMessage}
-          onClear={clearAll}
-        />
-        <ResultPanel
-          both={both}
-          settings={state.settings}
-          payments={state.payments}
-          today={today}
-          onSettings={setSettings}
-          onShowRate={showRate}
-          onExport={() => exportResultCsv(state.payments, both, state.settings, today)}
-          onPrint={() => window.print()}
-          onSample={loadSample}
-        />
-      </main>
-
-      {ready && (
-        <section className="details card" ref={detailsRef} aria-label="Details">
-          <div className="tabs no-print" role="tablist">
-            {TABS.map(([t, label]) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                className={tab === t ? 'on' : ''}
-                onClick={() => setTab(t)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="tab-body" role="tabpanel">
-            {tab === 'payments' && <BreakdownTable both={both} />}
-            {tab === 'months' && (
-              <MonthlyChart
-                data={result.monthly}
-                todayLabel={both.possession ? formatMonth(today.slice(0, 7)) : undefined}
-                view={state.settings.chartView}
-                onViewChange={(chartView) => setSettings({ chartView })}
-              />
-            )}
-            {tab === 'rate' && (
-              <RateSettings
-                settings={state.settings}
-                rate={both.today.rate}
-                today={today}
-                mclr={state.mclr}
-                onChange={setSettings}
-                onMclrChange={(mclr) => setState((s) => ({ ...s, mclr }))}
-                mclrSync={mclrSync}
-                onMessage={setMessage}
-              />
-            )}
-          </div>
-          {/* Printouts always include the per-payment table. */}
-          {tab !== 'payments' && (
-            <div className="print-only-block">
-              <BreakdownTable both={both} />
+    <I18nProvider lang={lang}>
+      <div className="app">
+        <header className="topbar">
+          <div className="topbar-inner">
+            <div>
+              <h1>{t('RERA delay interest calculator')}</h1>
+              <p>{t('Find out how much interest the builder owes you for late possession of your flat.')}</p>
             </div>
+            <div className="prefs no-print">
+              <select
+                aria-label={t('Language')}
+                value={lang}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (isLang(v)) setPrefs((p) => ({ ...p, lang: v }));
+                }}
+              >
+                {LANGS.map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn theme-btn"
+                aria-pressed={dark}
+                onClick={() => setPrefs((p) => ({ ...p, theme: dark ? 'light' : 'dark' }))}
+              >
+                <span aria-hidden="true">{dark ? '☀' : '☾'}</span> {dark ? t('Light mode') : t('Dark mode')}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="workspace">
+          <InputsPanel
+            settings={state.settings}
+            payments={state.payments}
+            today={today}
+            onSettings={setSettings}
+            onPayments={(payments) => setState((s) => ({ ...s, payments }))}
+            onMessage={setMessage}
+            onClear={clearAll}
+          />
+          <ResultPanel
+            both={both}
+            settings={state.settings}
+            payments={state.payments}
+            today={today}
+            onSettings={setSettings}
+            onShowRate={showRate}
+            onExport={() => exportResultCsv(state.payments, both, state.settings, today)}
+            onPrint={() => window.print()}
+            onSample={loadSample}
+          />
+        </main>
+
+        {ready && (
+          <section className="details card" ref={detailsRef} aria-label={t('Details')}>
+            <div className="tabs no-print" role="tablist">
+              {TABS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  className={tab === key ? 'on' : ''}
+                  onClick={() => setTab(key)}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+            <div className="tab-body" role="tabpanel">
+              {tab === 'payments' && <BreakdownTable both={both} />}
+              {tab === 'months' && (
+                <MonthlyChart
+                  data={result.monthly}
+                  startDate={addDays(state.settings.plannedPossession, 1)}
+                  endDate={result.end?.endDate ?? today}
+                  today={both.possession ? today : undefined}
+                  todayInterest={both.today.totals.interest}
+                  dark={dark}
+                  view={state.settings.chartView}
+                  onViewChange={(chartView) => setSettings({ chartView })}
+                />
+              )}
+              {tab === 'rate' && (
+                <RateSettings
+                  settings={state.settings}
+                  rate={both.today.rate}
+                  today={today}
+                  mclr={state.mclr}
+                  onChange={setSettings}
+                  onMclrChange={(mclr) => setState((s) => ({ ...s, mclr }))}
+                  mclrSync={mclrSync}
+                  onMessage={setMessage}
+                />
+              )}
+            </div>
+            {/* Printouts always include the per-payment table. */}
+            {tab !== 'payments' && (
+              <div className="print-only-block">
+                <BreakdownTable both={both} />
+              </div>
+            )}
+          </section>
+        )}
+
+        <footer className="footer">
+          {t(
+            'This is a calculation aid, not legal advice. State RERA rules and orders can differ on the rate, the MCLR date, what counts as consideration, and grace periods. Your data stays in this browser.',
           )}
-        </section>
-      )}
+        </footer>
 
-      <footer className="footer">
-        This is a calculation aid, not legal advice. State RERA rules and orders can differ on the rate, the MCLR date, what counts as
-        consideration, and grace periods. Your data stays in this browser.
-      </footer>
-
-      {message && (
-        <div className="toast" role="status">
-          {message}
-        </div>
-      )}
-    </div>
+        {message && (
+          <div className="toast" role="status">
+            {message}
+          </div>
+        )}
+      </div>
+    </I18nProvider>
   );
 }

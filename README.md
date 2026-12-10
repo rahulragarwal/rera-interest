@@ -15,6 +15,13 @@ Enter the possession date in your agreement and the payments you made. The app s
 
 Everything stays in your browser (local storage). Nothing is sent anywhere.
 
+- **Languages:** English (default), हिन्दी and मराठी, chosen at the top of the page.
+  Add `?lang=hi` or `?lang=mr` to a link to open it in that language.
+- **Dark mode:** follows your device until you pick light or dark at the top of the page
+  (`?theme=dark` in a link).
+- **Dates** are shown as DD-MMM-YYYY (15-Oct-2026). Type a date as 15-10-2026 or
+  15-Oct-2026, or pick it from the calendar button.
+
 ## How the interest is worked out
 
 | | |
