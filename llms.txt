@@ -1,0 +1,21 @@
+# RERA Delay Interest Calculator
+
+> Free web calculator for the interest a builder owes a home buyer in India for delayed possession of a flat under RERA (Real Estate (Regulation and Development) Act, 2016, Section 18). Rate: SBI's highest MCLR (3-year) + 2% a year, as most state rules set it (for example MahaRERA Rule 18). Available in English, Hindi and Marathi.
+
+URL: https://rahulragarwal.github.io/rera-interest/
+
+## What it does
+- Enter the possession date in the agreement, the actual possession date (optional) and each payment towards the price of the flat.
+- Shows the interest owed so far and the total by possession, per payment and month by month.
+- Uses SBI's published 3-year MCLR history; the rate date, margin and MCLR can be changed.
+- Downloads a CSV for Excel or prints a PDF, for example to attach to a RERA complaint.
+- Everything entered stays in the user's browser.
+
+## Method
+- Simple interest, actual days / 365.
+- Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later.
+- It runs up to the day before possession is given; the day possession is given is not counted.
+- Stamp duty, registration charges and GST are not counted.
+
+## Source code
+https://github.com/rahulragarwal/rera-interest
