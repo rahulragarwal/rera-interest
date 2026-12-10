@@ -3,7 +3,85 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RERA Delay Interest Calculator</title>
+    <title>RERA Delay Interest Calculator: interest for late flat possession (SBI MCLR + 2%)</title>
+    <meta
+      name="description"
+      content="Free calculator for the interest a builder owes you for late possession of your flat under RERA: SBI MCLR + 2% a year, simple interest, day by day, for every payment. In English, Hindi and Marathi."
+    />
+    <link rel="canonical" href="https://rahulragarwal.github.io/rera-interest/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0b6b63" />
+
+    <!-- Link previews (WhatsApp, X, LinkedIn, Facebook) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RERA Delay Interest Calculator" />
+    <meta property="og:title" content="RERA Delay Interest Calculator: interest for late flat possession" />
+    <meta
+      property="og:description"
+      content="Work out the interest your builder owes you for late possession under RERA: SBI MCLR + 2%, per payment, so far and up to possession. Free, private, in English, Hindi and Marathi."
+    />
+    <meta property="og:url" content="https://rahulragarwal.github.io/rera-interest/" />
+    <meta property="og:image" content="https://rahulragarwal.github.io/rera-interest/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta property="og:locale:alternate" content="mr_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- What this page is, for search engines and AI assistants -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "RERA Delay Interest Calculator",
+            "url": "https://rahulragarwal.github.io/rera-interest/",
+            "description": "Calculates the interest a builder owes a home buyer for delayed possession of a flat under the Real Estate (Regulation and Development) Act, 2016 (RERA), Section 18: simple interest at SBI's highest MCLR (3-year) plus 2% a year on each payment, from the day after the possession date in the agreement until the day before possession is given.",
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Any (runs in a web browser)",
+            "inLanguage": ["en-IN", "hi-IN", "mr-IN"],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+            "image": "https://rahulragarwal.github.io/rera-interest/og-image.png",
+            "author": { "@type": "Person", "name": "Rahul Agarwal", "url": "https://github.com/rahulragarwal" },
+            "keywords": "RERA interest calculator, delayed possession interest, MahaRERA interest calculator, Section 18 RERA, SBI MCLR + 2%, builder delay compensation, possession delay interest India"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How much interest does a builder pay for late possession under RERA?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Under Section 18 of RERA the rate is set by the state rules. Most, such as MahaRERA Rule 18, set it at SBI's highest marginal cost of lending rate (MCLR, the 3-year rate) plus 2% a year, as simple interest on every payment you made, for each day possession is late." }
+              },
+              {
+                "@type": "Question",
+                "name": "From which date is delayed possession interest counted?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later. It runs up to the day before possession is given: the day possession is given is not counted. Interest is simple interest on actual days / 365." }
+              },
+              {
+                "@type": "Question",
+                "name": "Which payments count towards RERA delay interest?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Payments towards the price of the flat (the consideration). Stamp duty, registration charges and GST are left out. Payments still to be made are counted from the day after they are paid." }
+              },
+              {
+                "@type": "Question",
+                "name": "Which SBI MCLR is used?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The calculator uses SBI's 3-year MCLR in force on the rate date (today by default) and keeps a history of SBI's published rates. You can pick another date, such as the date of an order, change the margin, or enter the MCLR yourself." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is the information I enter private?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Your dates and payments stay in your browser and are never sent anywhere. You can download the result as a CSV file for Excel or print it as a PDF to attach to a RERA complaint." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <script>
       // Set the theme and language before the page paints (no light flash in dark mode).
       try {
@@ -18,9 +96,158 @@
     </script>
     <!-- Visit counts (GoatCounter: no cookies; only the page address is sent, never the dates or amounts entered). -->
     <script data-goatcounter="https://rahulragarwal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    <noscript><style>body > #faq { display: block; }</style></noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app starts (and to crawlers that do not run JavaScript); the app replaces it. -->
+      <div class="app">
+        <header class="topbar">
+          <h1>RERA delay interest calculator</h1>
+          <p>Find out how much interest the builder owes you for late possession of your flat.</p>
+        </header>
+      </div>
+    </div>
+
+    <!-- Questions and answers. The app moves this section in above its footer once it starts. -->
+    <section id="faq" class="card faq no-print" aria-labelledby="faq-title-en">
+      <div class="faq-lang" lang="en">
+        <h2 id="faq-title-en">Questions and answers</h2>
+        <p>
+          This free calculator works out the interest a builder owes a home buyer for delayed possession of a flat or
+          house under RERA, the Real Estate (Regulation and Development) Act, 2016. It works for MahaRERA and for any
+          state whose rules use SBI's MCLR plus 2%.
+        </p>
+        <details>
+          <summary>How much interest does a builder pay for late possession under RERA?</summary>
+          <p>
+            Under Section 18 of RERA the rate is set by the state rules. Most, such as MahaRERA Rule 18, set it at SBI's
+            highest marginal cost of lending rate (MCLR, the 3-year rate) plus 2% a year, as simple interest on every
+            payment you made, for each day possession is late.
+          </p>
+        </details>
+        <details>
+          <summary>From which date is delayed possession interest counted?</summary>
+          <p>
+            Interest starts the day after the possession date in the agreement, or the day after a payment if it was made
+            later. It runs up to the day before possession is given: the day possession is given is not counted. Interest
+            is simple interest on actual days / 365.
+          </p>
+        </details>
+        <details>
+          <summary>Which payments count?</summary>
+          <p>
+            Payments towards the price of the flat (the consideration). Leave out stamp duty, registration charges and
+            GST. Payments still to be made are shown as future payments and counted from the day after they are paid.
+          </p>
+        </details>
+        <details>
+          <summary>Which SBI MCLR is used?</summary>
+          <p>
+            SBI's 3-year MCLR in force on the rate date, today by default. The calculator keeps a history of SBI's
+            published rates. You can pick another date, such as the date of an order, change the margin, or enter the
+            MCLR yourself.
+          </p>
+        </details>
+        <details>
+          <summary>Is the information I enter private?</summary>
+          <p>
+            Yes. Your dates and payments stay in your browser and are never sent anywhere. You can download the result as
+            a CSV file for Excel, or print it as a PDF to attach to a RERA complaint.
+          </p>
+        </details>
+      </div>
+
+      <div class="faq-lang" lang="hi">
+        <h2>सवाल और जवाब</h2>
+        <p>
+          यह मुफ़्त कैलकुलेटर बताता है कि फ़्लैट या घर का कब्ज़ा देर से देने पर बिल्डर को खरीदार को रेरा (रियल एस्टेट
+          (विनियमन और विकास) अधिनियम, 2016) के तहत कितना ब्याज देना है। यह महारेरा और उन सभी राज्यों के लिए है जिनके
+          नियम SBI का MCLR + 2% इस्तेमाल करते हैं।
+        </p>
+        <details>
+          <summary>रेरा के तहत कब्ज़े में देरी पर बिल्डर कितना ब्याज देता है?</summary>
+          <p>
+            रेरा की धारा 18 के तहत दर राज्य के नियम तय करते हैं। ज़्यादातर नियम, जैसे महारेरा नियम 18, इसे SBI के सबसे
+            ऊँचे MCLR (3 साल की दर) से 2% सालाना ज़्यादा रखते हैं। यह आपके हर भुगतान पर, देरी के हर दिन का साधारण ब्याज है।
+          </p>
+        </details>
+        <details>
+          <summary>देरी का ब्याज किस तारीख से गिना जाता है?</summary>
+          <p>
+            ब्याज अनुबंध में कब्ज़े की तारीख के अगले दिन से शुरू होता है, या भुगतान बाद में हुआ हो तो भुगतान के अगले दिन से।
+            यह कब्ज़ा मिलने से एक दिन पहले तक चलता है: कब्ज़ा मिलने का दिन नहीं गिना जाता। ब्याज साधारण है, असल दिन / 365।
+          </p>
+        </details>
+        <details>
+          <summary>कौन से भुगतान गिने जाते हैं?</summary>
+          <p>
+            सिर्फ़ फ़्लैट की कीमत के भुगतान। स्टांप ड्यूटी, रजिस्ट्रेशन और GST न जोड़ें। आगे होने वाले भुगतान अलग दिखाए जाते
+            हैं और भुगतान के अगले दिन से गिने जाते हैं।
+          </p>
+        </details>
+        <details>
+          <summary>कौन सा SBI MCLR लिया जाता है?</summary>
+          <p>
+            दर की तारीख (पहले से आज) पर लागू SBI का 3 साल का MCLR। कैलकुलेटर SBI की प्रकाशित दरों का इतिहास रखता है। आप
+            कोई और तारीख चुन सकते हैं, जैसे आदेश की तारीख, मार्जिन बदल सकते हैं, या MCLR खुद भर सकते हैं।
+          </p>
+        </details>
+        <details>
+          <summary>क्या मेरी जानकारी निजी रहती है?</summary>
+          <p>
+            हाँ। आपकी तारीखें और भुगतान आपके ब्राउज़र में ही रहते हैं और कहीं नहीं भेजे जाते। नतीजा Excel के लिए CSV फ़ाइल में
+            डाउनलोड करें, या रेरा शिकायत के साथ लगाने के लिए PDF के रूप में प्रिंट करें।
+          </p>
+        </details>
+      </div>
+
+      <div class="faq-lang" lang="mr">
+        <h2>प्रश्न आणि उत्तरे</h2>
+        <p>
+          हे मोफत कॅल्क्युलेटर सांगते की फ्लॅट किंवा घराचा ताबा उशिरा दिल्याबद्दल बिल्डरने खरेदीदाराला रेरा (रिअल इस्टेट
+          (नियमन आणि विकास) अधिनियम, 2016) अंतर्गत किती व्याज द्यायचे आहे. हे महारेरा आणि SBI चा MCLR + 2% वापरणाऱ्या
+          सर्व राज्यांसाठी आहे.
+        </p>
+        <details>
+          <summary>रेरा अंतर्गत ताबा उशिरा दिल्यास बिल्डर किती व्याज देतो?</summary>
+          <p>
+            रेराच्या कलम 18 अंतर्गत दर राज्याचे नियम ठरवतात. बहुतेक नियम, जसे महारेरा नियम 18, तो SBI च्या सर्वोच्च MCLR
+            (3 वर्षांचा दर) अधिक 2% वार्षिक ठेवतात. हे तुमच्या प्रत्येक भरण्यावर, उशिराच्या प्रत्येक दिवसाचे सरळ व्याज आहे.
+          </p>
+        </details>
+        <details>
+          <summary>उशिराचे व्याज कोणत्या तारखेपासून मोजले जाते?</summary>
+          <p>
+            व्याज करारनाम्यातील ताब्याच्या तारखेच्या दुसऱ्या दिवसापासून सुरू होते, किंवा भरणा नंतर झाला असल्यास भरण्याच्या
+            दुसऱ्या दिवसापासून. ते ताबा मिळण्याच्या आदल्या दिवसापर्यंत चालते: ताबा मिळाल्याचा दिवस धरला जात नाही. व्याज सरळ
+            आहे, प्रत्यक्ष दिवस / 365.
+          </p>
+        </details>
+        <details>
+          <summary>कोणते भरणे धरले जातात?</summary>
+          <p>
+            फक्त फ्लॅटच्या किमतीसाठी केलेले भरणे. स्टॅम्प ड्युटी, नोंदणी आणि GST धरू नका. पुढे होणारे भरणे वेगळे दाखवले
+            जातात आणि भरण्याच्या दुसऱ्या दिवसापासून मोजले जातात.
+          </p>
+        </details>
+        <details>
+          <summary>कोणता SBI MCLR वापरला जातो?</summary>
+          <p>
+            दराच्या तारखेला (मूळ: आज) लागू असलेला SBI चा 3 वर्षांचा MCLR. कॅल्क्युलेटर SBI च्या प्रसिद्ध दरांचा इतिहास ठेवते.
+            तुम्ही दुसरी तारीख निवडू शकता, जसे आदेशाची तारीख, मार्जिन बदलू शकता, किंवा MCLR स्वतः भरू शकता.
+          </p>
+        </details>
+        <details>
+          <summary>मी भरलेली माहिती खाजगी राहते का?</summary>
+          <p>
+            हो. तुमच्या तारखा आणि भरणे तुमच्या ब्राउझरमध्येच राहतात आणि कुठेही पाठवले जात नाहीत. निकाल Excel साठी CSV
+            फाइलमध्ये डाउनलोड करा, किंवा रेरा तक्रारीसोबत जोडण्यासाठी PDF म्हणून प्रिंट करा.
+          </p>
+        </details>
+      </div>
+    </section>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

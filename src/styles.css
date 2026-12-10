@@ -451,7 +451,7 @@ input.rate { width: 90px; }
 
   /* Interest per payment: cards instead of the wide table, scrolling with the page. */
   .breakdown-wrap { display: none; }
-  .pay-cards { display: block; list-style: none; margin: 0; padding: 0; }
+  .pay-cards { display: block; list-style: none; margin: 0 0 10px; padding: 0; }
   .pay-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
   .pay-card + .pay-card { margin-top: 10px; }
   .pay-card.future { background: var(--amber-soft); border-color: var(--amber-line); }
@@ -497,4 +497,22 @@ input.rate { width: 90px; }
   .mt-label { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); min-width: 0; }
   .mt-value { font-size: 1.25rem; font-weight: 750; color: var(--teal); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .toast { left: 12px; right: 12px; transform: none; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; }
+}
+
+/* ---------- Questions and answers (plain HTML from index.html, moved in above the footer) ---------- */
+body > #faq { display: none; } /* until the app has moved it into place */
+.faq { margin-top: 20px; padding: 20px 22px 14px; }
+.faq h2 { font-size: 1.1rem; font-weight: 700; margin: 0 0 8px; }
+.faq > .faq-lang > p { margin: 0 0 10px; font-size: 0.9rem; color: var(--ink-2); max-width: 75ch; }
+.faq details { border-top: 1px solid var(--line); }
+.faq summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 0.92rem; }
+.faq details p { margin: 0 0 14px; font-size: 0.9rem; color: var(--ink-2); max-width: 75ch; line-height: 1.55; }
+/* Show the questions in the page's language; English by default */
+.faq-lang { display: none; }
+html:not([lang='hi']):not([lang='mr']) .faq-lang[lang='en'],
+html[lang='hi'] .faq-lang[lang='hi'],
+html[lang='mr'] .faq-lang[lang='mr'] { display: block; }
+@media screen and (max-width: 560px) {
+  .faq { padding: 16px 14px 8px; }
+  .faq summary { padding: 14px 0; }
 }

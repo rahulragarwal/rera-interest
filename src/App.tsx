@@ -16,6 +16,8 @@ import { samplePayments, sampleSettings } from './lib/sample';
 import { defaultState, loadState, saveState } from './lib/storage';
 import type { AppState, Settings } from './lib/types';
 
+const PAGE_TITLE = document.title;
+
 type Tab = 'payments' | 'months' | 'rate';
 const TABS: [Tab, string][] = [
   ['payments', 'Interest per payment'],
@@ -39,6 +41,12 @@ export default function App() {
   });
   const [message, setMessage] = useState('');
   const detailsRef = useRef<HTMLElement>(null);
+  // The questions and answers are plain HTML in index.html (readable without JavaScript); move them in here.
+  const faqRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const faq = document.getElementById('faq');
+    if (faq && faqRef.current && faq.parentElement !== faqRef.current) faqRef.current.appendChild(faq);
+  }, []);
 
   // Language and theme (display preferences, stored apart from the data).
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -55,7 +63,8 @@ export default function App() {
   }, [dark]);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = translate(lang, 'RERA delay interest calculator');
+    // English keeps the fuller title from index.html (what search engines show).
+    document.title = lang === 'en' ? PAGE_TITLE : translate(lang, 'RERA delay interest calculator');
   }, [lang]);
   // Follow the device's light/dark setting until a theme is picked here.
   useEffect(() => {
@@ -272,6 +281,8 @@ export default function App() {
             )}
           </section>
         )}
+
+        <div ref={faqRef} />
 
         <footer className="footer">
           {t(
