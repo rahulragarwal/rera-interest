@@ -80,7 +80,8 @@ export default function App() {
         const changed = diffMclr(stateRef.current.mclr, rows);
         setMclrSync({ state: 'ok', fetchedAt, changed, source });
         if (changed.length > 0) {
-          setState((s) => ({ ...s, mclr: mergeMclr(s.mclr, rows) }));
+          // Only new or changed SBI rates go in; rates edited by hand are kept as they are.
+          setState((s) => ({ ...s, mclr: mergeMclr(s.mclr, diffMclr(s.mclr, rows)) }));
           const newest = [...changed].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0];
           setMessage(
             translate(langRef.current, 'SBI MCLR updated: {rate}% from {date}.', {

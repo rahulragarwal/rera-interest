@@ -393,3 +393,4 @@ input.rate { width: 90px; }
   .breakdown-wrap { max-height: none; overflow: visible; border: none; }
   .grid thead { position: static; }
 }
+.tag-edited { margin-left: 6px; font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--amber-tag); color: var(--amber); text-transform: uppercase; letter-spacing: 0.04em; }

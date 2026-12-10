@@ -33,4 +33,12 @@ describe('SBI MCLR auto-update', () => {
       { effectiveDate: '2026-09-15', y3: 8.85 },
     ]);
   });
+  it('never overwrites a rate changed by hand', () => {
+    const saved = [{ effectiveDate: '2026-10-15', y3: 8.8, manual: true }];
+    const fromSbi = [
+      { effectiveDate: '2026-11-15', y3: 9.0 },
+      { effectiveDate: '2026-10-15', y3: 8.95 },
+    ];
+    expect(diffMclr(saved, fromSbi)).toEqual([{ effectiveDate: '2026-11-15', y3: 9.0 }]);
+  });
 });

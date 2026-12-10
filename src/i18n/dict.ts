@@ -294,6 +294,11 @@ export const DICT: Record<string, { hi: string; mr: string }> = {
   '3Y MCLR %': { hi: '3 साल MCLR %', mr: '3 वर्षे MCLR %' },
   Delete: { hi: 'हटाएँ', mr: 'काढा' },
   'in use': { hi: 'इस्तेमाल में', mr: 'वापरात' },
+  edited: { hi: 'बदला गया', mr: 'बदललेला' },
+  'Changed by you: SBI updates leave this rate alone. Use Reset to SBI data to undo.': {
+    hi: 'आपने बदला है: SBI अपडेट इस दर को नहीं बदलेंगे। वापस लाने के लिए SBI डेटा पर लौटें।',
+    mr: 'तुम्ही बदलले आहे: SBI अद्यतने हा दर बदलणार नाहीत. परत आणण्यासाठी SBI डेटावर परत जा.',
+  },
   '3Y MCLR from {date}': { hi: '{date} से 3 साल MCLR', mr: '{date} पासून 3 वर्षे MCLR' },
   'Delete rate': { hi: 'दर हटाएँ', mr: 'दर काढा' },
   'Add a rate': { hi: 'दर जोड़ें', mr: 'दर जोडा' },

@@ -23,7 +23,7 @@ export function MclrPanel({ rows, usedDate, onChange, onMessage, sync }: Props) 
 
   const importPaste = () => {
     const { rows: incoming, skipped } = parsePastedMclr(paste);
-    if (incoming.length) onChange(mergeMclr(rows, incoming));
+    if (incoming.length) onChange(mergeMclr(rows, incoming.map((r) => ({ ...r, manual: true }))));
     onMessage(
       skipped
         ? t('MCLR: added/updated {n} row(s), skipped {m} line(s).', { n: incoming.length, m: skipped })
@@ -35,12 +35,13 @@ export function MclrPanel({ rows, usedDate, onChange, onMessage, sync }: Props) 
   const addRow = () => {
     const y3 = Number(newRate);
     if (!newDate || newRate === '' || !Number.isFinite(y3)) return onMessage(t('Enter an effective date and a 3Y rate.'));
-    onChange(mergeMclr(rows, [{ effectiveDate: newDate, y3 }]));
+    onChange(mergeMclr(rows, [{ effectiveDate: newDate, y3, manual: true }]));
     setNewDate('');
     setNewRate('');
   };
 
-  const editRate = (d: string, y3: number) => onChange(rows.map((r) => (r.effectiveDate === d ? { ...r, y3 } : r)));
+  // A rate changed by hand is kept: SBI updates no longer overwrite it.
+  const editRate = (d: string, y3: number) => onChange(rows.map((r) => (r.effectiveDate === d ? { ...r, y3, manual: true } : r)));
   const changedCount = sync.changed?.length ?? 0;
 
   return (
@@ -107,6 +108,11 @@ export function MclrPanel({ rows, usedDate, onChange, onMessage, sync }: Props) 
                   <td>
                     {date(r.effectiveDate)}
                     {r.effectiveDate === usedDate && <span className="tag-inuse">{t('in use')}</span>}
+                    {r.manual && (
+                      <span className="tag-edited" title={t('Changed by you: SBI updates leave this rate alone. Use Reset to SBI data to undo.')}>
+                        {t('edited')}
+                      </span>
+                    )}
                   </td>
                   <td className="num">
                     <input

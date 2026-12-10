@@ -15,6 +15,8 @@ export interface MclrRow {
   /** ISO date YYYY-MM-DD */
   effectiveDate: string;
   y3: number;
+  /** Added or changed by hand: SBI updates leave this rate alone (until "Reset to SBI data"). */
+  manual?: boolean;
 }
 
 export type EndMode = 'today' | 'actual';

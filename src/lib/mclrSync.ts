@@ -31,8 +31,14 @@ export async function fetchLatestMclr(timeoutMs = 25000): Promise<{ rows: MclrRo
   return { rows, fetchedAt: body.fetchedAt ?? new Date().toISOString(), source: 'live' };
 }
 
-/** Rows in `incoming` that are missing from, or differ from, `existing`. */
+/**
+ * Rows in `incoming` (from SBI) that are missing from, or differ from, `existing`.
+ * Rates added or changed by hand are left alone: SBI's value never overwrites them.
+ */
 export function diffMclr(existing: MclrRow[], incoming: MclrRow[]): MclrRow[] {
-  const have = new Map(existing.map((r) => [r.effectiveDate, r.y3]));
-  return incoming.filter((r) => have.get(r.effectiveDate) !== r.y3);
+  const have = new Map(existing.map((r) => [r.effectiveDate, r]));
+  return incoming.filter((r) => {
+    const mine = have.get(r.effectiveDate);
+    return !mine || (!mine.manual && mine.y3 !== r.y3);
+  });
 }
