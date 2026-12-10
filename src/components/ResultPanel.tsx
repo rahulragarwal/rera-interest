@@ -190,6 +190,12 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
           )}
 
           {!possessionGiven && !pos && <p className="hint-line">{t('Add your actual possession date to also see the total by possession.')}</p>}
+          <label className="field print-name no-print">
+            <span className="label">
+              {t('Name on printout and download')} <span className="opt">{t('optional')}</span>
+            </span>
+            <input value={s.flatName} placeholder={t('e.g. Flat A-1203, Project name')} onChange={(e) => onSettings({ flatName: e.target.value })} />
+          </label>
           <div className="result-actions no-print">
             <button type="button" className="btn primary" onClick={onExport}>
               {t('Download (Excel CSV)')}

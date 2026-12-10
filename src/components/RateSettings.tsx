@@ -112,12 +112,6 @@ export function RateSettings({ settings: s, rate, today, mclr, onChange, onMclrC
           </span>
           <span className="help">{t("Leave blank to use SBI's published rate.")}</span>
         </label>
-        <label className="field span-3">
-          <span className="label">
-            {t('Name on printout and download')} <span className="opt">{t('optional')}</span>
-          </span>
-          <input value={s.flatName} placeholder={t('e.g. Flat A-1203, Project name')} onChange={(e) => onChange({ flatName: e.target.value })} />
-        </label>
       </div>
 
       <MclrPanel
