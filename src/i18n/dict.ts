@@ -149,9 +149,9 @@ export const DICT: Record<string, { hi: string; mr: string }> = {
   '{n} days of delay': { hi: '{n} दिन की देरी', mr: '{n} दिवसांचा विलंब' },
   'Interest the builder owes you': { hi: 'बिल्डर पर आपका ब्याज', mr: 'बिल्डरकडून तुम्हाला येणे व्याज' },
   'Interest owed to you so far': { hi: 'अब तक आपका बकाया ब्याज', mr: 'आतापर्यंत तुम्हाला येणे व्याज' },
-  'For {days} of delay, {from} to possession on {to}, on the {amount} you paid.': {
-    hi: '{from} से {to} को कब्ज़े तक, {days} की देरी के लिए, आपके चुकाए {amount} पर।',
-    mr: '{from} ते {to} रोजी ताब्यापर्यंत, {days} विलंबासाठी, तुम्ही भरलेल्या {amount} वर.',
+  'For {days} of delay, {from} to {to}, the day before possession, on the {amount} you paid.': {
+    hi: '{from} से {to} (कब्ज़े से एक दिन पहले) तक, {days} की देरी के लिए, आपके चुकाए {amount} पर।',
+    mr: '{from} ते {to} (ताब्याच्या आदल्या दिवसापर्यंत), {days} विलंबासाठी, तुम्ही भरलेल्या {amount} वर.',
   },
   'For {days} of delay, {from} to today ({to}), on the {amount} you paid. It goes up by about {daily} every day.': {
     hi: '{from} से आज ({to}) तक, {days} की देरी के लिए, आपके चुकाए {amount} पर। यह हर दिन लगभग {daily} बढ़ता है।',
@@ -199,9 +199,9 @@ export const DICT: Record<string, { hi: string; mr: string }> = {
   'Paid so far': { hi: 'अब तक चुकाया', mr: 'आतापर्यंत भरले' },
   'Future payments': { hi: 'आगामी भुगतान', mr: 'आगामी भरणे' },
   Total: { hi: 'कुल', mr: 'एकूण' },
-  'Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later, and runs up to and including the end date.': {
-    hi: 'ब्याज अनुबंध में कब्ज़े की तारीख के अगले दिन से शुरू होता है, या भुगतान बाद में हुआ हो तो भुगतान के अगले दिन से, और अंतिम तारीख समेत उस तक चलता है।',
-    mr: 'व्याज करारनाम्यातील ताब्याच्या तारखेच्या दुसऱ्या दिवसापासून सुरू होते, किंवा भरणा नंतर झाला असल्यास भरण्याच्या दुसऱ्या दिवसापासून, आणि शेवटच्या तारखेसह तिथपर्यंत चालते.',
+  'Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later. It runs up to today for the interest so far, and up to the day before possession for the total: the day possession is given is not counted.': {
+    hi: 'ब्याज अनुबंध में कब्ज़े की तारीख के अगले दिन से शुरू होता है, या भुगतान बाद में हुआ हो तो भुगतान के अगले दिन से। अब तक के ब्याज के लिए यह आज तक चलता है, और कुल के लिए कब्ज़े से एक दिन पहले तक: कब्ज़ा मिलने का दिन नहीं गिना जाता।',
+    mr: 'व्याज करारनाम्यातील ताब्याच्या तारखेच्या दुसऱ्या दिवसापासून सुरू होते, किंवा भरणा नंतर झाला असल्यास भरण्याच्या दुसऱ्या दिवसापासून. आतापर्यंतच्या व्याजासाठी ते आजपर्यंत चालते, आणि एकूणसाठी ताब्याच्या आदल्या दिवसापर्यंत: ताबा मिळाल्याचा दिवस धरला जात नाही.',
   },
 
   // ---------- Month by month ----------

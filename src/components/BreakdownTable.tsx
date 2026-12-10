@@ -14,7 +14,8 @@ export function BreakdownTable({ both }: { both: BothResults }) {
   const posEnd = pos?.end ? date(pos.end.endDate) : '';
 
   return (
-    <div className="table-wrap">
+    <div className="breakdown">
+      <div className="table-wrap breakdown-wrap">
       <table className="grid">
         <thead>
           {pos && (
@@ -99,9 +100,10 @@ export function BreakdownTable({ both }: { both: BothResults }) {
           </tr>
         </tfoot>
       </table>
+      </div>
       <p className="help block">
         {t(
-          'Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later, and runs up to and including the end date.',
+          'Interest starts the day after the possession date in the agreement, or the day after a payment if it was made later. It runs up to today for the interest so far, and up to the day before possession for the total: the day possession is given is not counted.',
         )}
       </p>
     </div>

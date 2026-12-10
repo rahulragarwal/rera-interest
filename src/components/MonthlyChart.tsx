@@ -23,7 +23,7 @@ interface Props {
   onViewChange: (v: ChartView) => void;
   /** First day of delay (day after the possession date in the agreement). */
   startDate: string;
-  /** Last day counted (actual possession date, or today). */
+  /** Last day that earns interest (the day before possession, or today). */
   endDate: string;
   /** Today, when the chart runs on past it to a future possession date. */
   today?: string;

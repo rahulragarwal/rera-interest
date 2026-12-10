@@ -16,7 +16,13 @@ export interface RateInfo {
 }
 
 export interface EndInfo {
+  /** The date interest runs to: today, or the actual possession date. */
   endDate: string;
+  /**
+   * The last day that earns interest. The day possession is given is not counted, so for a
+   * possession date this is the day before it; for "so far" it is today.
+   */
+  lastDay: string;
   /** True when the figure is not final (possession not yet given). */
   isEstimate: boolean;
   note?: string;
@@ -125,19 +131,21 @@ export function resolveRate(
 export function resolveEnd(s: Settings, today: string): EndInfo {
   const actual = isValidISO(s.actualPossession) ? s.actualPossession : '';
   if (s.endMode === 'today') {
-    if (actual && actual < today) {
+    if (actual && actual <= today) {
       return {
         endDate: actual,
+        lastDay: addDays(actual, -1),
         isEstimate: false,
         note: 'Possession was given before today, so interest stops at the actual possession date.',
       };
     }
-    // Exact up to today; the interest keeps growing until possession.
-    return { endDate: today, isEstimate: false };
+    // Exact up to and including today; the interest keeps growing until possession.
+    return { endDate: today, lastDay: today, isEstimate: false };
   }
   if (!actual) {
     return {
       endDate: today,
+      lastDay: today,
       isEstimate: true,
       note: 'Actual possession date is not set, so this shows interest till today.',
     };
@@ -145,11 +153,12 @@ export function resolveEnd(s: Settings, today: string): EndInfo {
   if (actual > today) {
     return {
       endDate: actual,
+      lastDay: addDays(actual, -1),
       isEstimate: true,
       note: 'Actual possession date is in the future: this is a projection at the current rate.',
     };
   }
-  return { endDate: actual, isEstimate: false };
+  return { endDate: actual, lastDay: addDays(actual, -1), isEstimate: false };
 }
 
 export function calculate(
@@ -193,9 +202,9 @@ export function calculate(
     if (!isValidISO(p.date)) return none('Enter a valid date');
     if (!Number.isFinite(p.amount) || p.amount <= 0) return none('Enter an amount');
     // Interest starts the day after the possession date in the agreement (or the day after payment, if later)
-    // and runs up to and including the end date.
+    // and runs to the last day counted: today, or the day before possession (the possession day is not counted).
     const from = addDays(maxISO(p.date, planned), 1);
-    const to = end.endDate;
+    const to = end.lastDay;
     const days = Math.max(0, daysBetween(from, to) + 1);
     const reason = days > 0 ? undefined : projected && to <= today ? 'Not paid yet' : 'Paid on or after the end date';
     return { payment: p, projected, eligible: true, reason, from, to, days, interest: p.amount * ratePerDay * days };
@@ -209,12 +218,12 @@ export function calculate(
     interestPaid,
     interestProjected,
     interest: interestPaid + interestProjected,
-    delayDays: Math.max(0, daysBetween(planned, end.endDate)),
+    delayDays: Math.max(0, daysBetween(planned, end.lastDay)),
     principalEarning: rows.reduce((a, r) => a + (r.days > 0 ? r.payment.amount : 0), 0),
     dailyAccrual: rows.reduce((a, r) => a + (r.days > 0 ? r.payment.amount * ratePerDay : 0), 0),
   };
 
-  return { errors, rate, end, rows, monthly: monthlyAccrual(rows, ratePerDay, planned, end.endDate), totals };
+  return { errors, rate, end, rows, monthly: monthlyAccrual(rows, ratePerDay, planned, end.lastDay), totals };
 }
 
 export interface BothResults {

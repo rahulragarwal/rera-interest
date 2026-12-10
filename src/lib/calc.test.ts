@@ -102,17 +102,18 @@ describe('calculate', () => {
     expect(r.errors).toEqual([]);
     // Interest starts the day after the possession date in the agreement (planned 01-01-2024)
     expect(r.rows[0].from).toBe('2024-01-02');
-    expect(r.rows[0].to).toBe('2025-01-01');
-    expect(r.rows[0].days).toBe(366);
-    // 10,00,000 × 10.95% × 366 / 365 = 1,09,800
-    expect(r.rows[0].interest).toBeCloseTo(109_800, 6);
+    // The possession day (01-01-2025) is not counted: the last day earning interest is 31-12-2024.
+    expect(r.rows[0].to).toBe('2024-12-31');
+    expect(r.rows[0].days).toBe(365);
+    // 10,00,000 × 10.95% × 365 / 365 = 1,09,500
+    expect(r.rows[0].interest).toBeCloseTo(109_500, 6);
   });
 
   it('payment between planned and actual possession earns from its own date', () => {
     const r = calculate([pay('2024-07-01', 500_000)], s, TABLE, TODAY);
     expect(r.rows[0].from).toBe('2024-07-02');
-    expect(r.rows[0].days).toBe(184);
-    expect(r.rows[0].interest).toBeCloseTo((500_000 * 0.1095 * 184) / 365, 6);
+    expect(r.rows[0].days).toBe(183); // 02-07-2024 to 31-12-2024
+    expect(r.rows[0].interest).toBeCloseTo((500_000 * 0.1095 * 183) / 365, 6);
   });
 
   it('payment after the end date earns nothing', () => {
@@ -127,9 +128,9 @@ describe('calculate', () => {
     expect(r.totals.paid).toBe(1_000_000);
     expect(r.totals.projected).toBe(365_000);
     expect(r.rows[1].from).toBe('2027-07-01');
-    expect(r.rows[1].days).toBe(184);
-    // 3,65,000 × 10.95% × 184 / 365 = 20,148
-    expect(r.totals.interestProjected).toBeCloseTo(20_148, 6);
+    expect(r.rows[1].days).toBe(183); // 01-07-2027 to 30-12-2027
+    // 3,65,000 × 10.95% × 183 / 365 = 20,038.50
+    expect(r.totals.interestProjected).toBeCloseTo(20_038.5, 6);
     expect(r.totals.interest).toBeCloseTo(r.totals.interestPaid + r.totals.interestProjected, 6);
     const last = r.monthly[r.monthly.length - 1];
     expect(last.cumulativeProjected).toBeCloseTo(r.totals.interestProjected, 6);
@@ -156,8 +157,8 @@ describe('calculate', () => {
   it('month-wise accrual adds up to the total', () => {
     const r = calculate([pay('2021-05-01', 1_000_000), pay('2024-03-20', 750_000)], s, TABLE, TODAY);
     expect(r.monthly[0].month).toBe('2024-01');
-    // The end date (01-01-2025) itself counts, so January 2025 has one day.
-    expect(r.monthly[r.monthly.length - 1].month).toBe('2025-01');
+    // The possession day (01-01-2025) is not counted, so the last month is December 2024.
+    expect(r.monthly[r.monthly.length - 1].month).toBe('2024-12');
     const sum = r.monthly.reduce((a, m) => a + m.interest, 0);
     expect(sum).toBeCloseTo(r.totals.interest, 6);
     expect(r.monthly[r.monthly.length - 1].cumulative).toBeCloseTo(r.totals.interest, 6);
@@ -177,12 +178,12 @@ describe('calculate', () => {
     expect(r.totals.dailyAccrual).toBeCloseTo((1_000_000 * 0.1095) / 365, 6);
   });
 
-  it('starts the day after the agreement possession date and counts the end date (worked example)', () => {
+  it('starts the day after the agreement possession date and does not count the possession day (worked example)', () => {
     const mine = settings({ plannedPossession: '2025-04-30', actualPossession: '2027-12-31', endMode: 'actual', mclrOverridePct: 8.95 });
     const r = calculate([pay('2024-11-15', 1_200_000)], mine, TABLE, TODAY);
     expect(r.rows[0].from).toBe('2025-05-01');
-    expect(r.rows[0].days).toBe(975); // 01-05-2025 to 31-12-2027, both included
-    expect(r.rows[0].interest).toBeCloseTo(351_000, 2);
+    expect(r.rows[0].days).toBe(974); // 01-05-2025 to 30-12-2027; 31-12-2027 (possession) not counted
+    expect(r.rows[0].interest).toBeCloseTo(350_640, 2);
   });
 
   it('shows both figures: so far, and by a future possession date', () => {
@@ -199,9 +200,18 @@ describe('calculate', () => {
     expect(both.today.end?.endDate).toBe('2025-06-30');
   });
 
-  it('counts delay days from planned possession to the end date', () => {
+  it('matches an order: possession day not counted, MCLR as on the possession date', () => {
+    const order = settings({ plannedPossession: '2025-04-30', actualPossession: '2026-09-24', rateDate: '2026-09-24', mclrOverridePct: null });
+    const table = [{ effectiveDate: '2026-09-15', y3: 8.8 }, { effectiveDate: '2026-10-15', y3: 8.95 }];
+    const r = calculate([pay('2024-11-15', 1_200_000)], order, table, '2026-12-11');
+    expect(r.rate?.ratePct).toBeCloseTo(10.8, 9);
+    expect(r.rows[0].days).toBe(511); // 01-05-2025 to 23-09-2026
+    expect(r.rows[0].interest).toBeCloseTo((1_200_000 * 0.108 * 511) / 365, 6);
+  });
+
+  it('counts delay days from planned possession to the day before possession', () => {
     const r = calculate([], s, TABLE, TODAY);
-    expect(r.totals.delayDays).toBe(366);
+    expect(r.totals.delayDays).toBe(365);
   });
 });
 

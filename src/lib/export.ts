@@ -13,7 +13,7 @@ export function buildResultCsv(payments: Payment[], both: BothResults, s: Settin
   const nowById = new Map(now.rows.map((r) => [r.payment.id, r]));
   const posById = new Map((pos?.rows ?? []).map((r) => [r.payment.id, r]));
   const nowEnd = now.end ? formatDMY(now.end.endDate) : '';
-  const posEnd = pos?.end ? formatDMY(pos.end.endDate) : '';
+  const posEnd = pos?.end ? formatDMY(pos.end.lastDay) : '';
 
   const rows: (string | number)[][] = [
     ['RERA delay interest'],
@@ -27,7 +27,7 @@ export function buildResultCsv(payments: Payment[], both: BothResults, s: Settin
         ? `3Y MCLR ${rate.mclrPct.toFixed(2)}% ${rate.source === 'table' ? `(effective ${formatDMY(rate.effectiveDate!)})` : '(override)'} + margin ${rate.marginPct.toFixed(2)}%`
         : '',
     ],
-    ['Method', 'Simple interest, actual days / 365'],
+    ['Method', 'Simple interest, actual days / 365; the day possession is given is not counted'],
     [`Interest so far (to ${nowEnd})`, now.totals.interest.toFixed(2)],
     ...(pos ? [[`Interest by possession (to ${posEnd}, estimate)`, pos.totals.interest.toFixed(2)]] : []),
     [],

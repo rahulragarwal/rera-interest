@@ -30,12 +30,8 @@ export function RateSettings({ settings: s, rate, today, mclr, onChange, onMclrC
         )}
       </p>
 
+      {/* MCLR + margin = rate */}
       <div className="rate-eq">
-        <div className="rate-part main">
-          <span className="v">{rate ? formatPct(rate.ratePct) : '–'}</span>
-          <span className="k">{t('rate a year')}</span>
-        </div>
-        <span className="op">=</span>
         <div className={`rate-part ${s.mclrOverridePct != null ? 'changed' : ''}`}>
           <span className="v">{rate ? formatPct(rate.mclrPct) : '–'}</span>
           <span className="k">
@@ -50,6 +46,11 @@ export function RateSettings({ settings: s, rate, today, mclr, onChange, onMclrC
         <div className={`rate-part ${marginChanged ? 'changed' : ''}`}>
           <span className="v">{Number.isFinite(s.marginPct) ? formatPct(s.marginPct) : '–'}</span>
           <span className="k">{t('margin')}</span>
+        </div>
+        <span className="op">=</span>
+        <div className="rate-part main">
+          <span className="v">{rate ? formatPct(rate.ratePct) : '–'}</span>
+          <span className="k">{t('rate a year')}</span>
         </div>
       </div>
 

@@ -99,7 +99,7 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                     {
                       days: days(pos.totals.delayDays),
                       from: date(delayStart),
-                      to: date(pos.end.endDate),
+                      to: date(pos.end.lastDay),
                       amount: b(formatINRWhole(pos.totals.principalEarning)),
                       daily: b(formatINRWhole(now.totals.dailyAccrual)),
                     },
@@ -170,10 +170,10 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
               <div className="answer-value">{formatINRWhole(now.totals.interest)}</div>
               <p className="answer-explain">
                 {possessionGiven
-                  ? tx('For {days} of delay, {from} to possession on {to}, on the {amount} you paid.', {
+                  ? tx('For {days} of delay, {from} to {to}, the day before possession, on the {amount} you paid.', {
                       days: days(now.totals.delayDays),
                       from: date(delayStart),
-                      to: date(now.end!.endDate),
+                      to: date(now.end!.lastDay),
                       amount: b(formatINRWhole(now.totals.principalEarning)),
                     })
                   : tx('For {days} of delay, {from} to today ({to}), on the {amount} you paid. It goes up by about {daily} every day.', {

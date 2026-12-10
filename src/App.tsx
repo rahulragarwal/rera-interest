@@ -206,7 +206,7 @@ export default function App() {
                 <MonthlyChart
                   data={result.monthly}
                   startDate={addDays(state.settings.plannedPossession, 1)}
-                  endDate={result.end?.endDate ?? today}
+                  endDate={result.end?.lastDay ?? today}
                   today={both.possession ? today : undefined}
                   todayInterest={both.today.totals.interest}
                   dark={dark}

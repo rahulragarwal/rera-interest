@@ -31,13 +31,14 @@ Everything stays in your browser (local storage). Nothing is sent anywhere.
 | Type | Simple interest, actual days / 365 |
 | Earns interest | Consideration (price of the flat) only: no stamp duty, registration or GST |
 | Starts | The day after the possession date in the agreement, or the day after the payment if it was made later |
-| Ends | The actual possession date (or today, for the interest so far), counted in full |
+| Ends | The day before the actual possession date: the day possession is given is not counted. For the interest so far, today. |
 | Future payments | Payments dated after today. They can be counted or left out of the estimate. |
 
 Interest on one payment = amount × rate × days ÷ 365.
 
 Example: ₹12,00,000 paid before a possession date of 30-04-2025, possession on 31-12-2027, at
-10.95% (8.95% MCLR + 2%): 975 days, from 01-05-2025 to 31-12-2027, giving ₹3,51,000.
+10.95% (8.95% MCLR + 2%): 974 days, from 01-05-2025 to 30-12-2027 (the possession day is not
+counted), giving ₹3,50,640.
 
 > This is a calculator, not legal advice. Check the rate and method your state's RERA rules,
 > your agreement or the order in your case lay down.
