@@ -64,70 +64,87 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
             <button type="button" className="link small" onClick={onShowRate}>change</button>
           </p>
 
-          {/* 1. Interest so far */}
-          <div className="answer">
-            <div className="answer-label" id="result-title">
-              {possessionGiven ? 'Interest the builder owes you' : 'Interest owed to you so far'}
-            </div>
-            <div className="answer-value">{formatINRWhole(now.totals.interest)}</div>
-            <p className="answer-explain">
-              For <b>{formatNumber(now.totals.delayDays)} days</b> of delay, {formatDMY(delayStart)} to{' '}
-              {possessionGiven ? `possession on ${formatDMY(now.end!.endDate)}` : `today (${formatDMY(now.end!.endDate)})`}, on the{' '}
-              <b>{formatINRWhole(now.totals.principalEarning)}</b> you paid.
-              {!possessionGiven && (
-                <>
-                  {' '}It goes up by about <b>{formatINRWhole(now.totals.dailyAccrual)}</b> every day.
-                </>
-              )}
-            </p>
-          </div>
-
-          {/* 2. Total by a future possession date, as a sum that adds up */}
-          {pos && pos.end && (
-            <div className="answer-block-2">
-              <div className="answer-label">
-                By possession on {formatDMY(pos.end.endDate)}
-                <span className="badge-estimate">Estimate</span>
+          {pos && pos.end ? (
+            <>
+              {/* Possession still to come: the headline is the total by possession */}
+              <div className="answer">
+                <div className="answer-label" id="result-title">
+                  Total interest by possession on {formatDMY(pos.end.endDate)}
+                  <span className="badge-estimate">Estimate</span>
+                </div>
+                <div className="answer-value">{formatINRWhole(totalR)}</div>
+                <p className="answer-explain">
+                  For <b>{formatNumber(pos.totals.delayDays)} days</b> of delay, {formatDMY(delayStart)} to {formatDMY(pos.end.endDate)}, on the{' '}
+                  <b>{formatINRWhole(pos.totals.principalEarning)}</b> {pos.totals.interestProjected > 0 ? 'paid and to be paid' : 'you paid'}.
+                </p>
               </div>
-              <table className="sum-table">
-                <tbody>
-                  <tr>
-                    <td><span className="op"></span> Interest so far</td>
-                    <td className="num">{formatINRWhole(soFarR)}</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <span className="op">+</span> {formatNumber(moreDays)} more days on the {formatINRWhole(now.totals.principalEarning)} you paid
-                    </td>
-                    <td className="num">{formatINRWhole(morePaidR)}</td>
-                  </tr>
-                  {pos.totals.projected > 0 && (
-                    <tr className={s.includeProjected ? '' : 'off'}>
+
+              <div className="answer-block-2">
+                <div className="answer-label">How it adds up</div>
+                <table className="sum-table">
+                  <tbody>
+                    <tr>
                       <td>
-                        <span className="op">+</span> On future payments of {formatINRWhole(pos.totals.projected)}
-                        <label className="check inline">
-                          <input type="checkbox" checked={s.includeProjected} onChange={(e) => onSettings({ includeProjected: e.target.checked })} />
-                          <span>Count in this estimate</span>
-                        </label>
+                        <span className="op"></span> Interest so far
+                        <span className="sub">
+                          {formatNumber(now.totals.delayDays)} days to today ({formatDMY(now.end!.endDate)}), growing about{' '}
+                          {formatINRWhole(now.totals.dailyAccrual)} a day
+                        </span>
                       </td>
-                      <td className="num">{s.includeProjected ? formatINRWhole(futureR) : 'not counted'}</td>
+                      <td className="num">{formatINRWhole(soFarR)}</td>
                     </tr>
-                  )}
-                  <tr className="total">
-                    <td>
-                      <span className="op">=</span> Total by possession
-                      <span className="sub">{formatNumber(pos.totals.delayDays)} days of delay</span>
-                    </td>
-                    <td className="num">{formatINRWhole(totalR)}</td>
-                  </tr>
-                </tbody>
-              </table>
+                    <tr>
+                      <td>
+                        <span className="op">+</span> {formatNumber(moreDays)} more days on the {formatINRWhole(now.totals.principalEarning)} you paid
+                      </td>
+                      <td className="num">{formatINRWhole(morePaidR)}</td>
+                    </tr>
+                    {pos.totals.projected > 0 && (
+                      <tr className={s.includeProjected ? '' : 'off'}>
+                        <td>
+                          <span className="op">+</span> On future payments of {formatINRWhole(pos.totals.projected)}
+                          <label className="check inline">
+                            <input type="checkbox" checked={s.includeProjected} onChange={(e) => onSettings({ includeProjected: e.target.checked })} />
+                            <span>Count in this estimate</span>
+                          </label>
+                        </td>
+                        <td className="num">{s.includeProjected ? formatINRWhole(futureR) : 'not counted'}</td>
+                      </tr>
+                    )}
+                    <tr className="total">
+                      <td>
+                        <span className="op">=</span> Total by possession
+                      </td>
+                      <td className="num">{formatINRWhole(totalR)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            /* Possession given, or no actual date yet: the headline is interest to date */
+            <div className="answer">
+              <div className="answer-label" id="result-title">
+                {possessionGiven ? 'Interest the builder owes you' : 'Interest owed to you so far'}
+              </div>
+              <div className="answer-value">{formatINRWhole(now.totals.interest)}</div>
+              <p className="answer-explain">
+                For <b>{formatNumber(now.totals.delayDays)} days</b> of delay, {formatDMY(delayStart)} to{' '}
+                {possessionGiven ? `possession on ${formatDMY(now.end!.endDate)}` : `today (${formatDMY(now.end!.endDate)})`}, on the{' '}
+                <b>{formatINRWhole(now.totals.principalEarning)}</b> you paid.
+                {!possessionGiven && (
+                  <>
+                    {' '}It goes up by about <b>{formatINRWhole(now.totals.dailyAccrual)}</b> every day.
+                  </>
+                )}
+              </p>
             </div>
           )}
 
           {!possessionGiven && !pos && (
-            <p className="hint-line">Add your actual possession date to also see the interest by possession.</p>
-          )}          <div className="result-actions no-print">
+            <p className="hint-line">Add your actual possession date to also see the total by possession.</p>
+          )}
+          <div className="result-actions no-print">
             <button type="button" className="btn primary" onClick={onExport}>Download (Excel CSV)</button>
             <button type="button" className="btn" onClick={onPrint}>Print / PDF</button>
           </div>

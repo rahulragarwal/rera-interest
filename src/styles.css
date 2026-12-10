@@ -297,6 +297,6 @@ input.rate { width: 90px; }
 .sum-table tr.off td { color: var(--muted); }
 .sum-table tr.off td.num { font-weight: 500; color: var(--muted); }
 .sum-table tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); padding-top: 10px; color: var(--ink); font-weight: 650; }
-.sum-table tr.total td.num { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.02em; }
+.sum-table tr.total td.num { font-size: 1.05rem; font-weight: 750; }
 .sum-table .sub { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
 .check.inline { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; padding: 0; background: none; border: 0; font-size: 0.8rem; color: var(--muted); }
