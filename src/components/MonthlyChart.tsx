@@ -187,7 +187,10 @@ export function MonthlyChart({ data: raw, view, onViewChange, startDate, endDate
   return (
     <div>
       <div className="tab-toolbar">
-        <p className="help">{t('Hover over the chart to see exact figures.')}</p>
+        <p className="help">
+          <span className="not-phone">{t('Hover over the chart to see exact figures.')}</span>
+          <span className="phone-only">{t('Tap the chart to see exact figures.')}</span>
+        </p>
         <div className="seg" role="radiogroup" aria-label={t('Chart view')}>
           {VIEWS.map(([v, label]) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => onViewChange(v)}>

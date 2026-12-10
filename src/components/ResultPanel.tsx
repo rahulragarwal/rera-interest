@@ -37,6 +37,8 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
   const moreDays = pos ? pos.totals.delayDays - now.totals.delayDays : 0;
   const b = (text: string) => <b>{text}</b>;
   const days = (n: number) => b(t('{n} days', { n: formatNumber(n) }));
+  // A date kept on one line (on phones it would otherwise break at a hyphen).
+  const d = (iso: string) => <span className="nw">{date(iso)}</span>;
 
   return (
     <section className="card result" aria-live="polite" aria-labelledby="result-title">
@@ -70,9 +72,9 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
             {tx('Rate {rate}', { rate: b(t('{pct} a year', { pct: formatPct(rate!.ratePct) })) })}{' '}
             <span className="muted">
               {rate!.source === 'table'
-                ? t('(SBI MCLR {mclr} from {date} + {margin})', {
+                ? tx('(SBI MCLR {mclr} from {date} + {margin})', {
                     mclr: formatPct(rate!.mclrPct),
-                    date: date(rate!.effectiveDate!),
+                    date: d(rate!.effectiveDate!),
                     margin: formatPct(rate!.marginPct),
                   })
                 : t('(MCLR {mclr} entered by you + {margin})', { mclr: formatPct(rate!.mclrPct), margin: formatPct(rate!.marginPct) })}
@@ -87,7 +89,7 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
               {/* Possession still to come: the headline is the total by possession */}
               <div className="answer">
                 <div className="answer-label" id="result-title">
-                  {t('Total interest by possession on {date}', { date: date(pos.end.endDate) })}
+                  <span>{tx('Total interest by possession on {date}', { date: d(pos.end.endDate) })}</span>
                   <span className="badge-estimate">{t('Estimate')}</span>
                 </div>
                 <div className="answer-value">{formatINRWhole(totalR)}</div>
@@ -98,8 +100,8 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                       : 'For {days} of delay, {from} to {to}, on the {amount} you paid. Interest is growing by about {daily} a day.',
                     {
                       days: days(pos.totals.delayDays),
-                      from: date(delayStart),
-                      to: date(pos.end.lastDay),
+                      from: d(delayStart),
+                      to: d(pos.end.lastDay),
                       amount: b(formatINRWhole(pos.totals.principalEarning)),
                       daily: b(formatINRWhole(now.totals.dailyAccrual)),
                     },
@@ -116,7 +118,7 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                       <td>
                         {t('Interest so far')}
                         <span className="sub">
-                          {t('{n} days, to today ({date})', { n: formatNumber(now.totals.delayDays), date: date(now.end!.endDate) })}
+                          {tx('{n} days, to today ({date})', { n: formatNumber(now.totals.delayDays), date: d(now.end!.endDate) })}
                         </span>
                       </td>
                       <td className="num">{formatINRWhole(soFarR)}</td>
@@ -172,14 +174,14 @@ export function ResultPanel({ both, settings: s, payments, today, onSettings, on
                 {possessionGiven
                   ? tx('For {days} of delay, {from} to {to}, the day before possession, on the {amount} you paid.', {
                       days: days(now.totals.delayDays),
-                      from: date(delayStart),
-                      to: date(now.end!.lastDay),
+                      from: d(delayStart),
+                      to: d(now.end!.lastDay),
                       amount: b(formatINRWhole(now.totals.principalEarning)),
                     })
                   : tx('For {days} of delay, {from} to today ({to}), on the {amount} you paid. It goes up by about {daily} every day.', {
                       days: days(now.totals.delayDays),
-                      from: date(delayStart),
-                      to: date(now.end!.endDate),
+                      from: d(delayStart),
+                      to: d(now.end!.endDate),
                       amount: b(formatINRWhole(now.totals.principalEarning)),
                       daily: b(formatINRWhole(now.totals.dailyAccrual)),
                     })}

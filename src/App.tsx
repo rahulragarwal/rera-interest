@@ -8,6 +8,7 @@ import { I18nProvider, LANGS, formatDate, isLang, translate } from './i18n';
 import { calculateBoth } from './lib/calc';
 import { addDays, isValidISO, todayISO } from './lib/dates';
 import { exportResultCsv } from './lib/export';
+import { formatINRWhole } from './lib/format';
 import { mergeMclr } from './lib/mclr';
 import { diffMclr, fetchLatestMclr, type MclrSync } from './lib/mclrSync';
 import { loadPrefs, savePrefs, systemPrefersDark, type Prefs } from './lib/prefs';
@@ -108,6 +109,41 @@ export default function App() {
   const result = both.full;
   const ready =
     isValidISO(state.settings.plannedPossession) && state.payments.some((p) => isValidISO(p.date) && p.amount > 0);
+
+  // Phones: a slim bar pinned to the bottom with the headline figure, hidden while the
+  // result card is on screen or while a field is being typed in.
+  const nowR = both.today;
+  const posR = both.possession;
+  const resultOk = ready && nowR.errors.length === 0 && !!nowR.rate && !!nowR.end;
+  const barLabel =
+    posR && posR.end
+      ? t('Total by possession')
+      : isValidISO(state.settings.actualPossession) && state.settings.actualPossession <= today
+        ? t('Interest the builder owes you')
+        : t('Interest owed to you so far');
+  const barValue = posR && posR.end ? Math.round(posR.totals.interest) : nowR.totals.interest;
+  const [resultInView, setResultInView] = useState(true);
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const el = document.querySelector('.result');
+    if (!el || typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver(([e]) => setResultInView(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [resultOk]);
+  useEffect(() => {
+    const isField = (n: EventTarget | null) =>
+      n instanceof HTMLElement && (n.tagName === 'TEXTAREA' || (n.tagName === 'INPUT' && !['checkbox', 'radio', 'file'].includes((n as HTMLInputElement).type)));
+    const onIn = (e: FocusEvent) => setTyping(isField(e.target));
+    const onOut = () => setTyping(false);
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+  const showBar = resultOk && !resultInView && !typing;
 
   const setSettings = (patch: Partial<Settings>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
 
@@ -242,6 +278,17 @@ export default function App() {
             'This is a calculation aid, not legal advice. State RERA rules and orders can differ on the rate, the MCLR date, what counts as consideration, and grace periods. Your data stays in this browser.',
           )}
         </footer>
+
+        {showBar && (
+          <button
+            type="button"
+            className="mobile-total no-print"
+            onClick={() => document.querySelector('.result')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            <span className="mt-label">{barLabel}</span>
+            <span className="mt-value">{formatINRWhole(barValue)}</span>
+          </button>
+        )}
 
         {message && (
           <div className="toast" role="status">

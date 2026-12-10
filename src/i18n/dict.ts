@@ -220,6 +220,10 @@ export const DICT: Record<string, { hi: string; mr: string }> = {
     hi: 'सटीक आँकड़े देखने के लिए चार्ट पर माउस ले जाएँ।',
     mr: 'नेमके आकडे पाहण्यासाठी चार्टवर माउस न्या.',
   },
+  'Tap the chart to see exact figures.': {
+    hi: 'सटीक आँकड़े देखने के लिए चार्ट पर टैप करें।',
+    mr: 'नेमके आकडे पाहण्यासाठी चार्टवर टॅप करा.',
+  },
   'Chart view': { hi: 'चार्ट का प्रकार', mr: 'चार्टचा प्रकार' },
   'The chart appears once there is a delay period and at least one payment.': {
     hi: 'देरी की अवधि और कम से कम एक भुगतान होने पर चार्ट दिखेगा।',

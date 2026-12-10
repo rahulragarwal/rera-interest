@@ -105,6 +105,7 @@ textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-siz
 .pay-head { background: var(--head); font-size: 0.74rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding-top: 8px; padding-bottom: 8px; }
 .pay-row + .pay-row { border-top: 1px solid var(--line); }
 .pay-row .sr, .pay-head .sr { text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.86rem; }
+.pay-head .sr { font-size: inherit; }
 .pay-head .opt { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .pay-row input { padding: 7px 9px; font-size: 0.9rem; width: 100%; min-width: 0; }
 .note-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -394,3 +395,104 @@ input.rate { width: 90px; }
   .grid thead { position: static; }
 }
 .tag-edited { margin-left: 6px; font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--amber-tag); color: var(--amber); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ---------- Phones (360–560 px wide: Galaxy S21 FE, iPhone 14 and later) ----------
+   Everything below applies to narrow screens only; the desktop layout is untouched. */
+.pay-cards, .mobile-total, .phone-only { display: none; }
+
+@media screen and (max-width: 560px) {
+  .app { padding: 0 12px calc(84px + env(safe-area-inset-bottom)); }
+  .topbar { padding: 20px 0 16px; }
+  .topbar h1 { font-size: 1.5rem; }
+  .topbar p { font-size: 0.95rem; }
+  .nw { white-space: nowrap; }
+
+  /* 16px text in fields stops iOS Safari zooming in when a field is tapped. */
+  input, select, textarea, .pay-row input { font-size: 16px; }
+  .prefs select { font-size: 16px; padding: 10px 12px; }
+  .theme-btn { padding: 10px 14px; }
+
+  /* Bigger touch targets */
+  .btn { padding: 12px 16px; font-size: 0.95rem; }
+  button.link { padding: 10px 6px; }
+  .card-head button.link.quiet { margin-right: -6px; }
+  .date-btn { align-self: stretch; min-width: 44px; justify-content: center; align-items: center; padding: 0 10px; }
+  .icon-btn { width: 44px; height: 44px; font-size: 0.95rem; }
+  .check.inline { font-size: 0.86rem; padding: 6px 0; }
+  .check.inline input { width: 20px; height: 20px; }
+  .seg button { padding: 10px 12px; }
+
+  /* Payment rows: date and amount each get a full-width line, so they can be read. */
+  .pay-list { border-radius: 10px; }
+  .pay-row {
+    grid-template-columns: 22px minmax(0, 1fr) 76px;
+    grid-template-areas: 'sr date del' '. amount status' '. note note';
+    column-gap: 8px; row-gap: 8px; padding: 10px 6px 12px 6px;
+  }
+  .pay-row .sr { grid-area: sr; align-self: center; }
+  .pay-row > .date-input { grid-area: date; }
+  .pay-row > .amount-input { grid-area: amount; }
+  .pay-row > .status-cell { grid-area: status; justify-content: center; }
+  .pay-row > .note-cell { grid-area: note; grid-column: 2 / 4; grid-row: 3; }
+  .pay-row > .icon-btn { grid-area: del; justify-self: center; }
+  .pay-row input, .pay-row .date-input .date-text { padding-top: 10px; padding-bottom: 10px; }
+
+  /* Result card */
+  .result { padding: 16px 16px 18px; }
+  .answer-value { font-size: 2.4rem; }
+  .result-actions { grid-template-columns: 1fr; }
+
+  /* Details: tabs share the width and wrap their words, so all three are visible. */
+  .details { padding: 0 14px 16px; }
+  .tabs { margin: 0 -14px 14px; padding: 0 6px; gap: 0; overflow-x: visible; }
+  .tabs button { flex: 1 1 0; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; padding: 14px 4px 11px; font-size: 0.86rem; }
+
+  /* Interest per payment: cards instead of the wide table, scrolling with the page. */
+  .breakdown-wrap { display: none; }
+  .pay-cards { display: block; list-style: none; margin: 0; padding: 0; }
+  .pay-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
+  .pay-card + .pay-card { margin-top: 10px; }
+  .pay-card.future { background: var(--amber-soft); border-color: var(--amber-line); }
+  .pc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pc-sr { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.2em; }
+  .pc-date { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pc-amount { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pc-label { font-weight: 650; }
+  .pc-note { color: var(--ink-2); font-size: 0.88rem; margin-top: 2px; }
+  .pc-from { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+  .pc-figs { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line-strong); display: grid; gap: 6px; }
+  .pc-figs > div { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .pc-figs dt { font-size: 0.82rem; color: var(--ink-2); min-width: 0; }
+  .pc-figs dd { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pc-days { display: block; color: var(--muted); font-size: 0.78rem; }
+  .pay-card.pc-total { background: var(--subtle); }
+  .pay-card.grand { border-color: var(--ink-2); }
+  .pay-card.grand .pc-figs b { font-size: 1.02rem; }
+
+  /* Month by month and the rate tab */
+  .tab-toolbar { gap: 8px; }
+  .phone-only { display: inline; }
+  .not-phone { display: none; }
+  .recharts-surface { overflow: visible; }
+  /* MCLR + margin = rate, one line each with the operator in a column on the left */
+  .rate-eq { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px 8px; align-items: baseline; padding: 12px 14px; }
+  .rate-eq > .rate-part:first-child { grid-column: 2; }
+  .rate-eq > .op { grid-column: 1; font-size: 1.1rem; }
+  .rate-part { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+  .rate-part .v { font-size: 1.3rem; }
+  .rate-part.main .v { font-size: 1.5rem; }
+  .sub-panel { padding: 0 10px; }
+  .mini-form .row > * { flex: 1 1 auto; }
+
+  /* Headline figure pinned to the bottom while the result card is off screen */
+  .mobile-total {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 15;
+    padding: 12px 16px; border-radius: 12px; border: 1px solid var(--teal-line);
+    background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(20, 30, 25, 0.18);
+  }
+  .mt-label { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); min-width: 0; }
+  .mt-value { font-size: 1.25rem; font-weight: 750; color: var(--teal); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .toast { left: 12px; right: 12px; transform: none; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; }
+}
