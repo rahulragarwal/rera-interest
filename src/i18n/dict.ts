@@ -96,6 +96,9 @@ export const DICT: Record<string, { hi: string; mr: string }> = {
   },
   'dd-mmm-yyyy': { hi: 'दि-माह-वर्ष', mr: 'दि-महिना-वर्ष' },
   'Pick a date': { hi: 'तारीख चुनें', mr: 'तारीख निवडा' },
+  Year: { hi: 'साल', mr: 'वर्ष' },
+  'Previous month': { hi: 'पिछला महीना', mr: 'मागील महिना' },
+  'Next month': { hi: 'अगला महीना', mr: 'पुढील महिना' },
   'Type a date such as 15-10-2026 or 15-Oct-2026': {
     hi: 'तारीख ऐसे लिखें: 15-10-2026 या 15-Oct-2026',
     mr: 'तारीख अशी लिहा: 15-10-2026 किंवा 15-Oct-2026',

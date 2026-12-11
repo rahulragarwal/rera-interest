@@ -338,17 +338,44 @@ input.rate { width: 90px; }
 .pay-row .date-input .date-text { padding: 7px 4px 7px 9px; }
 .date-btn { flex: none; border: none; background: transparent; color: var(--muted); cursor: pointer; padding: 6px 8px; display: flex; border-radius: 6px; }
 .date-btn:hover { color: var(--teal); }
-.date-input .date-native { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
-/* Touch screens (iPhone Safari in particular open a date picker only from a real tap on the
-   date field itself): lay the invisible native field over the calendar button. */
-@media (pointer: coarse) {
-  .date-input .date-native {
-    top: 0; bottom: 0; right: 0; width: 44px; height: auto; min-height: 100%; margin: 0;
-    pointer-events: auto; z-index: 1; cursor: pointer; font-size: 16px;
-    -webkit-appearance: none; appearance: none; background: transparent; color: transparent;
-  }
-}
 .mini-form .date-input { width: auto; flex: 1 1 150px; }
+
+/* The app's own calendar, opened from the calendar button: month and year lists, then the days */
+.pay-list { overflow: visible; }
+.pay-head { border-radius: 10px 10px 0 0; }
+.cal {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 296px;
+  background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px;
+  box-shadow: 0 10px 30px rgba(20, 30, 25, 0.18); cursor: default;
+}
+.cal-head { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.cal-head select { flex: 1 1 auto; min-width: 0; padding: 6px 8px; font-size: 0.9rem; cursor: pointer; }
+.cal-head select:first-of-type { flex-grow: 1.6; }
+.cal-nav {
+  flex: none; width: 32px; height: 32px; border: none; background: transparent; border-radius: 6px;
+  cursor: pointer; color: var(--ink-2); font: inherit; font-size: 1.3rem; line-height: 1;
+}
+.cal-nav:hover { background: var(--hover); color: var(--teal); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.cal-wd { text-align: center; font-size: 0.72rem; font-weight: 650; color: var(--muted); padding: 4px 0; }
+.cal-day {
+  height: 36px; border: none; background: transparent; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 0.88rem; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.cal-day:hover:not(:disabled) { background: var(--hover); }
+.cal-day.today { box-shadow: inset 0 0 0 1px var(--teal-line); color: var(--teal); font-weight: 650; }
+.cal-day.sel, .cal-day.sel:hover { background: var(--btn); color: var(--on-accent); font-weight: 700; }
+.cal-day:disabled { color: var(--faint); cursor: default; }
+.cal-day:focus-visible, .cal-nav:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.cal-foot { display: flex; justify-content: space-between; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 4px; }
+@media screen and (max-width: 560px) {
+  .cal { width: min(310px, calc(100vw - 40px)); }
+  .cal-day { height: 42px; font-size: 1rem; }
+  .cal-nav { width: 40px; height: 40px; }
+  .cal-head select { padding: 8px 6px; }
+}
+@media print { .cal { display: none; } }
+body:has(.cal) .mobile-total { display: none; } /* keep the pinned total off an open calendar */
 
 /* ---------- Dark theme (picked in the header; follows the device until then) ---------- */
 @media screen {

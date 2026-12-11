@@ -142,7 +142,10 @@ export default function App() {
   }, [resultOk]);
   useEffect(() => {
     const isField = (n: EventTarget | null) =>
-      n instanceof HTMLElement && (n.tagName === 'TEXTAREA' || (n.tagName === 'INPUT' && !['checkbox', 'radio', 'file'].includes((n as HTMLInputElement).type)));
+      n instanceof HTMLElement &&
+      (n.tagName === 'TEXTAREA' ||
+        !!n.closest('.date-input') || // a date field or its calendar
+        (n.tagName === 'INPUT' && !['checkbox', 'radio', 'file'].includes((n as HTMLInputElement).type)));
     const onIn = (e: FocusEvent) => setTyping(isField(e.target));
     const onOut = () => setTyping(false);
     document.addEventListener('focusin', onIn);
