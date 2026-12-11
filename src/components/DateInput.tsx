@@ -77,7 +77,7 @@ export function DateInput({ value, onChange, ariaLabel, max, invalid }: Props) {
         className="date-native"
         type="date"
         tabIndex={-1}
-        aria-hidden="true"
+        aria-label={t('Pick a date')}
         value={value}
         max={max}
         onChange={(e) => {
